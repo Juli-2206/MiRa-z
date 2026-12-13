@@ -1,5 +1,5 @@
 /* =========================================================
-   MiRaíz — Hoja de estilos del prototipo (UI Kit v2)
+   MiRaíz — Hoja de estilos del MVP (basada en el UI Kit)
    Concepto: plaza de mercado campesina digital.
    Mobile first: 1 columna + barra inferior; ≥ 900 px: encabezado
    con navegación superior y galería de 4 columnas.
@@ -46,6 +46,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--fondo); color: var(--texto);
@@ -64,18 +65,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .saltar:focus { left: 8px; top: 8px; }
 .ico { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ico.peq { width: 18px; height: 18px; }
-
-/* ---------- Barra del prototipo (no es parte de la UI) ---------- */
-.proto-bar {
-  background: #10261A; color: #DDE7DF; font-size: var(--t-nota);
-  display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); align-items: center;
-  padding-block: 6px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.proto-bar strong { color: #fff; }
-.proto-bar label { display: flex; gap: 6px; align-items: center; }
-.proto-bar select { background: #1F3A2A; color: #fff; border: 1px solid #3C5A47; border-radius: 4px; padding: 2px 4px; font-size: var(--t-nota); }
-.proto-bar input { accent-color: var(--maiz-500); }
-.sin-proto .proto-bar { display: none; }
 
 /* ---------- Encabezado ---------- */
 .cabecera {
@@ -329,23 +318,6 @@ textarea.entrada { padding: var(--e-3) var(--e-4); min-height: 96px; resize: ver
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* =========================================================
-   Modo wireframe (baja fidelidad): misma estructura, sin color,
-   imágenes reemplazadas por cajas con aspa.
-   ========================================================= */
-body.wf {
-  --verde-900: #222; --verde-700: #555; --verde-600: #444; --verde-100: #EEE; --maiz-500: #BBB; --maiz-600: #AAA; --maiz-100: #F2F2F2;
-  --tierra-700: #444; --tierra-100: #E6E6E6; --fondo: #FAFAFA; --texto: #222; --texto-2: #666; --borde: #BDBDBD;
-  --error: #444; --error-100: #EEE; --info: #444; --info-100: #EEE;
-  --f-display: "Comic Neue", "Segoe Print", "Atkinson Hyperlegible", sans-serif; --sombra: none;
-}
-body.wf svg.arte * { display: none; }
-body.wf svg.arte { background:
-  linear-gradient(to top right, transparent calc(50% - 1px), #9E9E9E calc(50% - 1px), #9E9E9E calc(50% + 1px), transparent calc(50% + 1px)),
-  linear-gradient(to bottom right, transparent calc(50% - 1px), #9E9E9E calc(50% - 1px), #9E9E9E calc(50% + 1px), transparent calc(50% + 1px)), #E0E0E0; }
-body.wf .btn-primario, body.wf .chip[aria-pressed="true"], body.wf .segmentado input:checked + label, body.wf .nav-publicar .burbuja, body.wf .logo-marca { background: #555; color: #fff; }
-body.wf .feed-item.nuevo { background: #F2F2F2; }
-
-/* =========================================================
    Mejoras v3 (resultado de las pruebas de usabilidad)
    ========================================================= */
 /* #3 Barra de acción fija: "Publicar" siempre visible en pantallas pequeñas */
@@ -369,4 +341,30 @@ body.wf .feed-item.nuevo { background: #F2F2F2; }
   .barra-accion { bottom: 0; margin-left: 0; margin-right: 0; border: 1px solid var(--borde); border-radius: var(--r-m); padding-inline: var(--e-4); }
   .barra-accion .btn-primario { flex: none; }
 }
-body.wf .aviso-destacado { background: #F2F2F2; border-color: #999; }
+
+/* =========================================================
+   MVP: estados de carga, errores de formulario y modo demostración
+   ========================================================= */
+.banda-demo {
+  display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-3); align-items: center; justify-content: center;
+  background: var(--maiz-100); border-bottom: 1px solid var(--maiz-500); color: #5A4300; font-size: var(--t-nota); text-align: center;
+  padding-block: 4px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.banda-demo .btn { min-height: 32px; color: var(--verde-900); text-decoration: underline; }
+.msj-form { display: flex; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-m); background: var(--error-100); color: var(--error); font-weight: 700; font-size: var(--t-peq); }
+.esqueleto div { break-inside: avoid; margin-bottom: var(--e-3); border-radius: var(--r-m); background: linear-gradient(90deg, #EDF1E8, #F7F9F4, #EDF1E8); background-size: 200% 100%; animation: brillo 1.2s infinite linear; height: 220px; }
+.esqueleto div:nth-child(2n) { height: 270px; }
+@keyframes brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.btn[disabled] { cursor: progress; }
+label.btn { cursor: pointer; }
+.auth .volver { align-self: flex-start; }
+
+/* Iteración MVP 1.1: letra más grande para personas con baja visión */
+html.letra-grande { font-size: 118.75%; }
+.btn-letra { display: inline-flex; align-items: baseline; justify-content: center; gap: 0; padding-top: 4px; font-family: var(--f-display); font-weight: 700; font-size: 15px; letter-spacing: -.02em; width: 44px; }
+.btn-letra span { font-size: 20px; }
+.btn-letra[aria-pressed="true"] { background: var(--verde-100); box-shadow: inset 0 0 0 2px var(--verde-700); }
+.solo-ancho { display: none; }
+@media (min-width: 480px) { .solo-ancho { display: inline; } }
+.item-gestion .acciones { gap: var(--e-1); }
+.item-gestion .acciones .btn-texto.btn-peq { padding: 0 10px; }

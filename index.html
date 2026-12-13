@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prototipo MiRaíz</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Prototipo navegable del MVP de MiRaíz: plataforma para vender productos del campo directo al comprador.">
+<title>MiRaíz · Del campo a tu mesa</title>
+<meta name="description" content="MiRaíz conecta a pequeños agricultores de Colombia con compradores, sin intermediarios.">
+<meta name="theme-color" content="#1F6B43">
+<link rel="icon" href="img/isotipo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bitter:wght@600;700&display=swap">
@@ -13,34 +14,18 @@
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-
-<div class="proto-bar" role="region" aria-label="Controles del prototipo">
-  <strong>Prototipo MiRaíz · v3</strong>
-  <label for="proto-pantalla">Ir a
-    <select id="proto-pantalla">
-      <option value="login">Inicio de sesión</option>
-      <option value="registro">Registro</option>
-      <option value="inicio">Panel principal (galería)</option>
-      <option value="producto-1">Detalle de producto</option>
-      <option value="intereses">Mis intereses (comprador)</option>
-      <option value="publicar">Publicar producto</option>
-      <option value="mis-productos">Gestión: mis productos</option>
-      <option value="panel">Avisos y resumen del agricultor</option>
-      <option value="uikit">Guía de estilos (UI Kit)</option>
-    </select>
-  </label>
-  <label for="proto-rol">Rol
-    <select id="proto-rol">
-      <option value="comprador">Laura (compradora)</option>
-      <option value="agricultor">Don Alirio (agricultor)</option>
-    </select>
-  </label>
-  <label for="proto-wf"><input type="checkbox" id="proto-wf"> Ver como wireframe</label>
+<div class="banda-demo" id="banda-demo" role="note" hidden>
+  <span>Modo demostración: los datos se guardan solo en este navegador.</span>
+  <button type="button" class="btn btn-texto btn-peq" data-accion="reiniciar-demo">Restablecer datos de ejemplo</button>
 </div>
-
-<div id="raiz"></div>
+<div id="raiz"><main id="contenido" class="auth" tabindex="-1"><p class="resultado" role="status">Cargando MiRaíz…</p></main></div>
 <div id="avisos-vivos" aria-live="polite" aria-atomic="true"></div>
+<noscript><p style="padding:16px">MiRaíz necesita JavaScript activado para funcionar.</p></noscript>
 
-<script src="app.js"></script>
+<script src="config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/ilustraciones.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

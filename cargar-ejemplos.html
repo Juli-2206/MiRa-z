@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargar datos de ejemplo · MiRaíz</title>
+<link rel="icon" href="img/isotipo.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bitter:wght@700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="auth"><div class="auth-caja">
+  <h1>Cargar datos de ejemplo</h1>
+  <p class="sub">Crea en la base de datos 4 agricultores de ejemplo, 1 compradora y 12 productos, para hacer demostraciones y pruebas de usabilidad. Úsala una sola vez. Todas las cuentas de ejemplo usan la contraseña <strong>cosecha2026</strong>.</p>
+  <div id="aviso"></div>
+  <button class="btn btn-primario btn-ancho" id="cargar" type="button">Cargar datos de ejemplo</button>
+  <ol id="registro" class="sub" style="padding-left:20px"></ol>
+  <a class="btn btn-secundario btn-ancho" href="index.html">Ir a MiRaíz</a>
+</div></main>
+<script src="config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/api.js"></script>
+<script>
+(async () => {
+  const D = window.Datos, Api = window.Api, X = D.EJEMPLOS;
+  const log = (t) => { const li = document.createElement("li"); li.textContent = t; document.getElementById("registro").appendChild(li); };
+  const btn = document.getElementById("cargar");
+  if (Api.modo !== "supabase") {
+    document.getElementById("aviso").innerHTML = '<div class="aviso-inline">Primero configura config.js con los datos de Supabase. En modo demostración los ejemplos ya están cargados.</div>';
+    btn.disabled = true; return;
+  }
+  await Api.iniciar();
+  async function entrarComo(u, rol) {
+    await Api.salir();
+    try { return await Api.registrar({ rol, nombre: u.nombre, celular: u.celular, departamento: u.departamento, municipio: u.municipio, clave: X.clave }); }
+    catch (e) { if (/ya tiene una cuenta/.test(e.message)) return Api.ingresar(u.celular, X.clave); throw e; }
+  }
+  btn.addEventListener("click", async () => {
+    btn.disabled = true; btn.textContent = "Cargando…";
+    try {
+      const ids = {};
+      for (const a of X.agricultores) {
+        await entrarComo(a, "agricultor"); log(`Agricultor listo: ${a.nombre}`);
+        const ya = await Api.misProductos();
+        for (const [i, p] of X.productos.entries()) {
+          if (p.agri !== a.clave) continue;
+          const existe = ya.find((q) => q.nombre === p.nombre);
+          const fila = existe || await Api.guardarProducto({ nombre: p.nombre, categoria: p.categoria, precio: p.precio, unidad: p.unidad, estado: p.estado, departamento: a.departamento, municipio: a.municipio, descripcion: p.descripcion, arte: p.arte });
+          ids[i] = fila.id; log(`  Producto: ${p.nombre}`);
+        }
+      }
+      const laura = X.compradores[0];
+      await entrarComo(laura, "comprador"); log(`Compradora lista: ${laura.nombre}`);
+      for (const x of X.intereses) { await Api.marcarInteres(ids[x.producto]); log(`  Interés en: ${X.productos[x.producto].nombre}`); }
+      for (const c of X.comentarios.filter((c) => c.autor === "laura")) { await Api.comentar(ids[c.producto], c.texto); log(`  Comentario en: ${X.productos[c.producto].nombre}`); }
+      const alirio = X.agricultores[0];
+      await entrarComo(alirio, "agricultor");
+      for (const c of X.comentarios.filter((c) => c.autor === "alirio")) { await Api.comentar(ids[c.producto], c.texto); log("  Respuesta de Alirio publicada"); }
+      await Api.salir();
+      btn.textContent = "Datos cargados";
+      document.getElementById("aviso").innerHTML = '<div class="aviso-inline">Listo. Ya puedes ingresar con 310 456 7821 (agricultor) o 300 123 4567 (compradora), contraseña cosecha2026.</div>';
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Reintentar";
+      document.getElementById("aviso").innerHTML = '<div class="msj-form" role="alert"></div>';
+      document.querySelector("#aviso .msj-form").textContent = "Error: " + e.message;
+    }
+  });
+})();
+</script>
+</body>
+</html>
